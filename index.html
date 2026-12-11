@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>접수 앱</title>
+<title>2027 송구영신 말씀뽑기 · 성민교회</title>
 <meta name="theme-color" content="#1f3a5f">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -13,21 +13,25 @@
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
   body{margin:0;background:var(--paper);color:var(--ink);font-family:"Pretendard","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-size:19px;line-height:1.6}
-  header{background:var(--navy);color:#fff;padding:22px 20px 18px;padding-top:max(22px,env(safe-area-inset-top))}
-  header h1{margin:0;font-size:1.45rem;line-height:1.3}
-  header p{margin:6px 0 0;opacity:.9;font-size:.95rem}
+  header{background:var(--navy);color:#fff;padding:22px 18px 20px;padding-top:max(22px,env(safe-area-inset-top));text-align:center}
+  header h1{margin:0;font-size:1.38rem;line-height:1.35;font-weight:800;letter-spacing:.01em}
+  header p{margin:8px 0 0;opacity:.93;font-size:.98rem}
+  header .orn{color:#e4c98a;font-size:.95rem;letter-spacing:.5em;margin:0 0 6px}
   main{max-width:640px;margin:0 auto;padding:16px 16px 40px}
-  .tabs{display:flex;gap:8px;margin:4px 0 16px}
+  .tabs{display:flex;gap:8px;margin:6px 0 16px}
   .tabs button{flex:1;min-height:54px;border:2px solid var(--navy);background:#fff;color:var(--navy);font:inherit;font-weight:700;border-radius:12px}
   .tabs button[aria-selected="true"]{background:var(--navy);color:#fff}
   .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
-  label{display:block;font-weight:700;margin:14px 0 6px}
+  .sec-t{display:flex;align-items:center;gap:9px;margin:0;font-size:1.08rem;font-weight:800;color:var(--navy)}
+  .sec-t:before{content:"";width:5px;height:22px;border-radius:3px;background:var(--gold);flex:0 0 auto}
+  .sec-s{margin:6px 0 4px;font-size:.92rem;color:var(--muted)}
+  label{display:block;font-weight:700;margin:16px 0 6px}
   label:first-child{margin-top:0}
   input,select,textarea{width:100%;min-height:54px;padding:12px 14px;font:inherit;border:2px solid #b9b19c;border-radius:12px;background:#fff;color:var(--ink)}
   textarea{min-height:110px;resize:vertical}
   input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
   .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-  .go{width:100%;min-height:60px;margin-top:18px;border:0;border-radius:14px;background:var(--gold);color:#fff;font:inherit;font-size:1.1rem;font-weight:800}
+  .go{width:100%;min-height:60px;margin-top:20px;border:0;border-radius:14px;background:var(--gold);color:#fff;font:inherit;font-size:1.1rem;font-weight:800}
   .go[disabled]{opacity:.55}
   .msg{margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:700;display:none}
   .msg.ok{display:block;background:#e5f3ea;color:var(--ok)}
@@ -41,36 +45,79 @@
   .hide{display:none!important}
   .install{background:#eef2f8;border:1px dashed var(--navy);border-radius:14px;padding:14px;font-size:.95rem}
   .install button{min-height:48px;padding:0 16px;margin-top:8px;border:0;border-radius:10px;background:var(--navy);color:#fff;font:inherit;font-weight:700}
-  .err{background:#fff6e0;border:1px solid #e3c779;border-radius:12px;padding:14px;font-size:.95rem}
+  .err{background:#fff6e0;border:1px solid #e3c779;border-radius:12px;padding:14px;font-size:.95rem;margin-bottom:16px}
+  .err.hide{margin-bottom:0}
+
+  /* ===== 말씀 뽑기 ===== */
+  .verse{position:relative;background:linear-gradient(165deg,#fffdf7 0%,#faf5e7 55%,#f3ebd6 100%);border:2px solid var(--gold);border-radius:20px;padding:24px 20px 22px;text-align:center;box-shadow:0 8px 24px rgba(31,58,95,.10);overflow:hidden}
+  .verse:before{content:"";position:absolute;top:8px;right:8px;bottom:8px;left:8px;border:1px solid rgba(184,134,43,.30);border-radius:14px;pointer-events:none}
+  .v-label{display:inline-block;font-size:.84rem;font-weight:800;letter-spacing:.12em;color:var(--gold);border-bottom:1px solid rgba(184,134,43,.45);padding-bottom:5px}
+  .v-theme{margin:9px 0 0;font-size:.95rem;color:var(--muted)}
+  .v-body{margin:18px 0 2px;min-height:150px;display:flex;flex-direction:column;justify-content:center}
+  .v-empty{margin:0;color:var(--muted);font-size:1.02rem;line-height:1.85}
+  .v-tag{display:inline-block;font-size:.82rem;font-weight:800;color:var(--navy);background:#eef2f8;border:1px solid #dbe3ef;border-radius:99px;padding:4px 15px;margin-bottom:14px}
+  .v-text{font-size:1.15rem;line-height:1.85;font-weight:600;color:var(--navy);word-break:keep-all}
+  .v-ref{margin-top:16px;font-size:1.02rem;font-weight:800;color:var(--gold)}
+  .v-open{animation:vIn .55s ease both}
+  @keyframes vIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+  .draw{width:100%;min-height:60px;margin-top:18px;border:0;border-radius:14px;background:var(--navy);color:#fff;font:inherit;font-size:1.14rem;font-weight:800;box-shadow:0 4px 12px rgba(31,58,95,.22);cursor:pointer}
+  .draw:active{transform:translateY(1px)}
+  .again{display:block;margin:15px auto 0;padding:9px 22px;background:transparent;border:1px solid #d3c8ab;border-radius:99px;color:var(--muted);font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}
+  .saveimg{width:100%;min-height:58px;margin:12px 0 16px;border:2px solid var(--gold);background:#fff;color:var(--gold);border-radius:14px;font:inherit;font-size:1.06rem;font-weight:800;cursor:pointer}
+  .preview{margin:0 0 16px;background:#fff;border:1px dashed var(--line);border-radius:14px;padding:12px;text-align:center}
+  .preview img{width:100%;max-width:300px;border-radius:10px;border:1px solid var(--line);display:block;margin:0 auto}
+  .preview p{margin:10px 0 0;font-size:.9rem;color:var(--muted);line-height:1.6}
 </style>
 </head>
 <body>
 <header>
-  <h1 id="title">접수 앱</h1>
-  <p id="notice">잠시만 기다려 주세요…</p>
+  <p class="orn">✦ ✦ ✦</p>
+  <h1 id="title">2027 송구영신 말씀뽑기</h1>
+  <p id="notice">살아계신 하나님! 우리를 새롭게 하소서!</p>
 </header>
 
 <main>
-  <div class="tabs" role="tablist">
-    <button id="tabForm" role="tab" aria-selected="true">접수하기</button>
-    <button id="tabStat" role="tab" aria-selected="false">현황 보기</button>
+  <!-- ===== 말씀 뽑기 ===== -->
+  <section class="verse" id="verseBox">
+    <div class="v-label">2027 내게 주시는 말씀 뽑기</div>
+    <p class="v-theme">성민교회 송구영신 예배</p>
+    <div class="v-body">
+      <p class="v-empty" id="vEmpty">아래 <b>말씀 뽑기</b> 버튼을 누르면<br>2027년 내게 주시는 말씀이 펼쳐집니다.</p>
+      <div id="vDrawn" class="hide" role="status" aria-live="polite">
+        <span class="v-tag" id="vTag"></span>
+        <div class="v-text" id="vText"></div>
+        <div class="v-ref" id="vRef"></div>
+      </div>
+    </div>
+    <button class="draw" id="drawBtn" type="button">말씀 뽑기</button>
+    <button class="again hide" id="redrawBtn" type="button">다시 뽑기</button>
+  </section>
+
+  <button class="saveimg hide" id="saveBtn" type="button">그림 카드로 저장</button>
+  <div class="preview hide" id="preview">
+    <img id="previewImg" alt="말씀 그림 카드 미리보기">
+    <p id="previewNote"></p>
   </div>
 
   <div id="problem" class="err hide"></div>
 
+  <div class="tabs" role="tablist">
+    <button id="tabForm" role="tab" aria-selected="true">기도제목 접수</button>
+    <button id="tabStat" role="tab" aria-selected="false">현황 보기</button>
+  </div>
+
   <section id="panelForm" class="card">
+    <h2 class="sec-t">기도제목 접수</h2>
+    <p class="sec-s">뽑은 말씀과 함께 기도제목을 남겨 주세요.</p>
     <form id="form" autocomplete="off" novalidate>
       <label for="name">이름</label>
       <input id="name" maxlength="30" placeholder="홍길동" required>
 
-      <label for="group" id="groupLabel">소속</label>
-      <select id="group"></select>
+      <label for="group" id="groupLabel" class="hide">소속</label>
+      <select id="group" class="hide"></select>
 
-      <label for="phone">연락처 (선택)</label>
-      <input id="phone" inputmode="tel" maxlength="30" placeholder="010-0000-0000">
-
-      <label for="memo" id="memoLabel">내용</label>
-      <textarea id="memo" maxlength="300" placeholder="적어 주세요"></textarea>
+      <label for="memo">기도제목</label>
+      <textarea id="memo" maxlength="300" placeholder="예: 올 한 해 가정이 평안하게 하소서"></textarea>
 
       <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="go" id="send" type="submit">접수합니다</button>
@@ -79,7 +126,8 @@
   </section>
 
   <section id="panelStat" class="card hide">
-    <div class="sub">지금까지 접수</div>
+    <h2 class="sec-t">현황 보기</h2>
+    <div class="sub" style="margin-top:10px">지금까지 접수</div>
     <div class="big"><span id="total">0</span><span style="font-size:1.4rem"> 건</span></div>
     <div id="goalBox" class="hide">
       <div class="bar"><i id="goalBar"></i></div>
@@ -87,7 +135,7 @@
     </div>
     <div id="groups"></div>
     <div class="sub" style="margin-top:16px" id="updated"></div>
-    <div class="sub">이름은 이 화면에 나오지 않습니다.</div>
+    <div class="sub">이름과 기도제목은 이 화면에 나오지 않습니다.</div>
   </section>
 
   <div id="install" class="install hide"></div>
@@ -105,6 +153,66 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbyDtJoIoof06DNLT_U3W4qQ97
 
 var inGoogle = (typeof google !== 'undefined') && google.script && google.script.run;
 var $ = function (id) { return document.getElementById(id); };
+
+var THEME = '살아계신 하나님! 우리를 새롭게 하소서!';
+var THEME_CARD = '살아계신 하나님! 우리를 새롭게 하소서!';
+
+/* ----- 2027 송구영신 말씀 50구절 (개역개정) ----- */
+var VERSES = [
+  { r: '창세기 1:1', g: '새롭게 하심', t: '태초에 하나님이 천지를 창조하시니라' },
+  { r: '시편 8:1', g: '새롭게 하심', t: '여호와 우리 주여 주의 이름이 온 땅에 어찌 그리 아름다운지요 주의 영광이 하늘을 덮었나이다' },
+  { r: '이사야 43:19', g: '새롭게 하심', t: '보라 내가 새 일을 행하리니 이제 나타낼 것이라 너희가 그것을 알지 못하겠느냐 반드시 내가 광야에 길을 사막에 강을 내리니' },
+  { r: '고린도후서 5:17', g: '새롭게 하심', t: '그런즉 누구든지 그리스도 안에 있으면 새로운 피조물이라 이전 것은 지나갔으니 보라 새 것이 되었도다' },
+  { r: '요한계시록 21:5', g: '새롭게 하심', t: '보좌에 앉으신 이가 이르시되 보라 내가 만물을 새롭게 하노라 하시고 또 이르시되 이 말은 신실하고 참되니 기록하라 하시고' },
+  { r: '로마서 12:2', g: '새롭게 하심', t: '너희는 이 세대를 본받지 말고 오직 마음을 새롭게 함으로 변화를 받아 하나님의 선하시고 기뻐하시고 온전하신 뜻이 무엇인지 분별하도록 하라' },
+  { r: '예레미야애가 3:22-23', g: '새롭게 하심', t: '여호와의 인자와 긍휼이 무궁하시므로 우리가 진멸되지 아니함이니이다 이것들이 아침마다 새로우니 주의 성실하심이 크시도소이다' },
+  { r: '에스겔 36:26', g: '새롭게 하심', t: '또 새 영을 너희 속에 두고 새 마음을 너희에게 주되 너희 육신에서 굳은 마음을 제거하고 부드러운 마음을 줄 것이며' },
+  { r: '시편 51:10', g: '새롭게 하심', t: '하나님이여 내 속에 정한 마음을 창조하시고 내 안에 정직한 영을 새롭게 하소서' },
+  { r: '에베소서 4:23-24', g: '새롭게 하심', t: '오직 너희의 심령이 새롭게 되어 하나님을 따라 의와 진리의 거룩함으로 지으심을 받은 새 사람을 입으라' },
+  { r: '시편 119:105', g: '말씀과 인도', t: '주의 말씀은 내 발에 등이요 내 길에 빛이니이다' },
+  { r: '잠언 3:5-6', g: '말씀과 인도', t: '너는 마음을 다하여 여호와를 신뢰하고 네 명철을 의지하지 말라 너는 범사에 그를 인정하라 그리하면 네 길을 지도하시리라' },
+  { r: '잠언 16:9', g: '말씀과 인도', t: '사람이 마음으로 자기의 길을 계획할지라도 그의 걸음을 인도하시는 이는 여호와시니라' },
+  { r: '시편 37:5', g: '말씀과 인도', t: '네 길을 여호와께 맡기라 그를 의지하면 그가 이루시고' },
+  { r: '신명기 11:12', g: '말씀과 인도', t: '네 하나님 여호와께서 돌보아 주시는 땅이라 연초부터 연말까지 네 하나님 여호와의 눈이 항상 그 위에 있느니라' },
+  { r: '시편 23:1', g: '말씀과 인도', t: '여호와는 나의 목자시니 내게 부족함이 없으리로다' },
+  { r: '시편 121:8', g: '말씀과 인도', t: '여호와께서 너의 출입을 지금부터 영원까지 지키시리로다' },
+  { r: '여호수아 1:9', g: '말씀과 인도', t: '내가 네게 명령한 것이 아니냐 강하고 담대하라 두려워하지 말며 놀라지 말라 네가 어디로 가든지 네 하나님 여호와가 너와 함께 하느니라 하시니라' },
+  { r: '시편 1:2-3', g: '말씀과 인도', t: '오직 여호와의 율법을 즐거워하여 그의 율법을 주야로 묵상하는도다 그는 시냇가에 심은 나무가 철을 따라 열매를 맺으며 그 잎사귀가 마르지 아니함 같으니 그가 하는 모든 일이 다 형통하리로다' },
+  { r: '야고보서 1:5', g: '말씀과 인도', t: '너희 중에 누구든지 지혜가 부족하거든 모든 사람에게 후히 주시고 꾸짖지 아니하시는 하나님께 구하라 그리하면 주시리라' },
+  { r: '마태복음 5:14', g: '사랑과 빛', t: '너희는 세상의 빛이라 산 위에 있는 동네가 숨겨지지 못할 것이요' },
+  { r: '요한복음 13:34', g: '사랑과 빛', t: '새 계명을 너희에게 주노니 서로 사랑하라 내가 너희를 사랑한 것 같이 너희도 서로 사랑하라' },
+  { r: '에베소서 5:8', g: '사랑과 빛', t: '너희가 전에는 어둠이더니 이제는 주 안에서 빛이라 빛의 자녀들처럼 행하라' },
+  { r: '요한일서 4:11', g: '사랑과 빛', t: '사랑하는 자들아 하나님이 이같이 우리를 사랑하셨은즉 우리도 서로 사랑하는 것이 마땅하도다' },
+  { r: '골로새서 3:14', g: '사랑과 빛', t: '이 모든 것 위에 사랑을 더하라 이는 온전하게 매는 띠니라' },
+  { r: '갈라디아서 6:9', g: '사랑과 빛', t: '우리가 선을 행하되 낙심하지 말지니 포기하지 아니하면 때가 이르매 거두리라' },
+  { r: '로마서 12:15', g: '사랑과 빛', t: '즐거워하는 자들과 함께 즐거워하고 우는 자들과 함께 울라' },
+  { r: '데살로니가전서 5:11', g: '사랑과 빛', t: '그러므로 피차 권면하고 서로 덕을 세우기를 너희가 하는 것 같이 하라' },
+  { r: '미가 6:8', g: '사랑과 빛', t: '사람아 주께서 선한 것이 무엇임을 네게 보이셨나니 여호와께서 네게 구하시는 것은 오직 정의를 행하며 인자를 사랑하며 겸손하게 네 하나님과 함께 행하는 것이 아니냐' },
+  { r: '고린도전서 13:13', g: '사랑과 빛', t: '그런즉 믿음, 소망, 사랑, 이 세 가지는 항상 있을 것인데 그 중의 제일은 사랑이라' },
+  { r: '이사야 41:10', g: '평안과 위로', t: '두려워하지 말라 내가 너와 함께 함이라 놀라지 말라 나는 네 하나님이 됨이라 내가 너를 굳세게 하리라 참으로 너를 도와 주리라 참으로 나의 의로운 오른손으로 너를 붙들리라' },
+  { r: '마태복음 11:28', g: '평안과 위로', t: '수고하고 무거운 짐 진 자들아 다 내게로 오라 내가 너희를 쉬게 하리라' },
+  { r: '요한복음 14:27', g: '평안과 위로', t: '평안을 너희에게 끼치노니 곧 나의 평안을 너희에게 주노라 내가 너희에게 주는 것은 세상이 주는 것과 같지 아니하니라 너희는 마음에 근심하지도 말고 두려워하지도 말라' },
+  { r: '빌립보서 4:6-7', g: '평안과 위로', t: '아무 것도 염려하지 말고 다만 모든 일에 기도와 간구로, 너희 구할 것을 감사함으로 하나님께 아뢰라 그리하면 모든 지각에 뛰어난 하나님의 평강이 그리스도 예수 안에서 너희 마음과 생각을 지키시리라' },
+  { r: '베드로전서 5:7', g: '평안과 위로', t: '너희 염려를 다 주께 맡기라 이는 그가 너희를 돌보심이라' },
+  { r: '시편 46:1', g: '평안과 위로', t: '하나님은 우리의 피난처시요 힘이시니 환난 중에 만날 큰 도움이시라' },
+  { r: '이사야 40:31', g: '평안과 위로', t: '오직 여호와를 앙망하는 자는 새 힘을 얻으리니 독수리가 날개치며 올라감 같을 것이요 달음박질하여도 곤비하지 아니하겠고 걸어가도 피곤하지 아니하리로다' },
+  { r: '고린도후서 1:3-4', g: '평안과 위로', t: '찬송하리로다 그는 우리 주 예수 그리스도의 하나님이시요 자비의 아버지시요 모든 위로의 하나님이시며 우리의 모든 환난 중에서 우리를 위로하사 우리로 하여금 하나님께 받는 위로로써 모든 환난 중에 있는 자들을 능히 위로하게 하시는 이시로다' },
+  { r: '시편 34:18', g: '평안과 위로', t: '여호와는 마음이 상한 자를 가까이 하시고 충심으로 통회하는 자를 구원하시는도다' },
+  { r: '마태복음 28:20', g: '평안과 위로', t: '내가 너희에게 분부한 모든 것을 가르쳐 지키게 하라 볼지어다 내가 세상 끝날까지 너희와 항상 함께 있으리라 하시니라' },
+  { r: '로마서 15:13', g: '소망과 감사', t: '소망의 하나님이 모든 기쁨과 평강을 믿음 안에서 너희에게 충만하게 하사 성령의 능력으로 소망이 넘치게 하시기를 원하노라' },
+  { r: '예레미야 29:11', g: '소망과 감사', t: '여호와의 말씀이니라 너희를 향한 나의 생각을 내가 아나니 평안이요 재앙이 아니니라 너희에게 미래와 희망을 주는 것이니라' },
+  { r: '빌립보서 4:13', g: '소망과 감사', t: '내게 능력 주시는 자 안에서 내가 모든 것을 할 수 있느니라' },
+  { r: '시편 65:11', g: '소망과 감사', t: '주의 은택으로 한 해를 관 씌우시니 주의 길에는 기름 방울이 떨어지며' },
+  { r: '데살로니가전서 5:16-18', g: '소망과 감사', t: '항상 기뻐하라 쉬지 말고 기도하라 범사에 감사하라 이것이 그리스도 예수 안에서 너희를 향하신 하나님의 뜻이니라' },
+  { r: '시편 118:24', g: '소망과 감사', t: '이 날은 여호와께서 정하신 것이라 이 날에 우리가 즐거워하고 기뻐하리로다' },
+  { r: '로마서 8:28', g: '소망과 감사', t: '우리가 알거니와 하나님을 사랑하는 자 곧 그의 뜻대로 부르심을 입은 자들에게는 모든 것이 합력하여 선을 이루느니라' },
+  { r: '빌립보서 1:6', g: '소망과 감사', t: '너희 안에서 착한 일을 시작하신 이가 그리스도 예수의 날까지 이루실 줄을 우리는 확신하노라' },
+  { r: '민수기 6:24-26', g: '소망과 감사', t: '여호와는 네게 복을 주시고 너를 지키시기를 원하며 여호와는 그의 얼굴을 네게 비추사 은혜 베푸시기를 원하며 여호와는 그 얼굴을 네게로 향하여 드사 평강 주시기를 원하노라 할지니라 하라' },
+  { r: '히브리서 13:8', g: '소망과 감사', t: '예수 그리스도는 어제나 오늘이나 영원토록 동일하시니라' }
+];
+
+var current = null;      // 지금 뽑힌 말씀
+var lastIndex = -1;      // 바로 앞에 뽑힌 것(같은 말씀이 연달아 나오지 않게)
 
 /* ----- 서버와 말 주고받기 (두 방식을 하나로 묶음) ----- */
 function callServer(kind, payload) {
@@ -132,28 +240,25 @@ function showProblem(err) {
   box.classList.remove('hide');
   box.textContent = (err && err.message === 'NO_API_URL')
     ? '아직 시트와 연결되지 않았습니다. index.html 위쪽의 API_URL 에 웹 앱 주소를 붙여 넣어 주세요.'
-    : '시트와 연결하지 못했습니다. 인터넷 연결과 웹 앱 주소, 배포 설정(모든 사용자)을 확인해 주세요.';
+    : '시트와 연결하지 못했습니다. 인터넷 연결과 웹 앱 주소, 배포 설정(모든 사용자)을 확인해 주세요. (말씀 뽑기와 그림 저장은 그대로 쓸 수 있습니다.)';
 }
 
 /* ----- 설정 불러와 화면 채우기 ----- */
 var config = { groups: [] };
 function applyConfig(c) {
-  config = c;
-  document.title = c.title;
-  $('title').textContent = c.title;
-  $('notice').textContent = c.notice;
-  $('groupLabel').textContent = c.groupLabel;
-  $('memoLabel').textContent = c.memoLabel;
-  var closed = c.open === false;
+  config = c || { groups: [] };
+  if (!config.groups) config.groups = [];
+  var closed = config.open === false;
   $('send').disabled = closed;
   $('send').textContent = closed ? '접수가 마감되었습니다' : '접수합니다';
+  if (config.groupLabel) $('groupLabel').textContent = config.groupLabel;
   var sel = $('group');
   sel.textContent = '';
-  if (c.groups.length) {
+  if (config.groups.length) {
     var first = document.createElement('option');
     first.value = ''; first.textContent = '선택해 주세요';
     sel.appendChild(first);
-    c.groups.forEach(function (g) {
+    config.groups.forEach(function (g) {
       var o = document.createElement('option');
       o.value = g; o.textContent = g; sel.appendChild(o);
     });
@@ -163,24 +268,261 @@ function applyConfig(c) {
   }
 }
 
+/* ----- 말씀 뽑기 ----- */
+function drawVerse() {
+  var n = VERSES.length, i = 0, guard = 0;
+  do { i = Math.floor(Math.random() * n); guard++; }
+  while (n > 1 && i === lastIndex && guard < 30);
+  lastIndex = i;
+  current = VERSES[i];
+
+  $('vEmpty').classList.add('hide');
+  $('vTag').textContent = current.g;
+  $('vText').textContent = current.t;
+  $('vRef').textContent = current.r;
+
+  var box = $('vDrawn');
+  box.classList.remove('hide');
+  box.classList.remove('v-open');
+  void box.offsetWidth;           /* 애니메이션 다시 시작 */
+  box.classList.add('v-open');
+
+  $('drawBtn').classList.add('hide');
+  $('redrawBtn').classList.remove('hide');
+  $('saveBtn').classList.remove('hide');
+  $('preview').classList.add('hide');
+}
+
+$('drawBtn').addEventListener('click', drawVerse);
+$('redrawBtn').addEventListener('click', drawVerse);
+
+/* ----- 그림 카드 만들기 (1080 × 1350) ----- */
+var CARD_FONT = '"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic","Nanum Gothic",sans-serif';
+
+function wrapLines(ctx, text, maxWidth) {
+  var lines = [], line = '', i, ch, test, cut;
+  for (i = 0; i < text.length; i++) {
+    ch = text.charAt(i);
+    test = line + ch;
+    if (line && ctx.measureText(test).width > maxWidth) {
+      cut = line.lastIndexOf(' ');
+      if (cut > 0 && line.length - cut <= 5) {
+        lines.push(line.slice(0, cut).replace(/\s+$/, ''));
+        line = line.slice(cut + 1) + ch;
+      } else {
+        lines.push(line.replace(/\s+$/, ''));
+        line = ch;
+      }
+    } else {
+      line = test;
+    }
+  }
+  line = line.replace(/\s+$/, '').replace(/^\s+/, '');
+  if (line) lines.push(line);
+  return lines;
+}
+
+function buildCard() {
+  var W = 1080, H = 1350, i;
+  var cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  var ctx = cv.getContext('2d');
+
+  /* 배경 (한지 느낌) */
+  var g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#fffdf7'); g.addColorStop(0.55, '#faf6e9'); g.addColorStop(1, '#f0e8d2');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  /* 테두리 */
+  ctx.strokeStyle = '#b8862b'; ctx.lineWidth = 8;
+  ctx.strokeRect(40, 40, W - 80, H - 80);
+  ctx.strokeStyle = 'rgba(31,58,95,.20)'; ctx.lineWidth = 2;
+  ctx.strokeRect(62, 62, W - 124, H - 124);
+
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+
+  /* 상단 표기 */
+  ctx.fillStyle = '#b8862b';
+  ctx.font = '700 34px ' + CARD_FONT;
+  ctx.fillText('2027 성민교회 송구영신 말씀', W / 2, 130);
+
+  ctx.fillStyle = '#1f3a5f';
+  ctx.font = '600 38px ' + CARD_FONT;
+  ctx.fillText(THEME_CARD, W / 2, 194);
+
+  /* 구분선 */
+  ctx.strokeStyle = 'rgba(184,134,43,.55)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(330, 268); ctx.lineTo(750, 268); ctx.stroke();
+  ctx.beginPath(); ctx.arc(W / 2, 268, 6, 0, Math.PI * 2);
+  ctx.fillStyle = '#b8862b'; ctx.fill();
+
+  /* 본문: 길이에 따라 글자 크기 자동 조절 */
+  var verse = current ? current.t : '';
+  var ref = current ? current.r : '';
+  var tag = current ? current.g : '';
+  var maxW = 900, sizes = [56, 52, 48, 44, 40], chosen = null;
+  for (i = 0; i < sizes.length; i++) {
+    var fs = sizes[i];
+    ctx.font = '600 ' + fs + 'px ' + CARD_FONT;
+    var lines = wrapLines(ctx, verse, maxW);
+    var lh = Math.round(fs * 1.62);
+    var totalH = 54 + lines.length * lh + 40 + 52;
+    chosen = { fs: fs, lines: lines, lh: lh, totalH: totalH };
+    if (totalH <= 780) break;
+  }
+
+  var areaTop = 310, areaH = 780;
+  var y = areaTop + Math.max(0, (areaH - chosen.totalH) / 2);
+
+  /* 주제 태그 */
+  ctx.fillStyle = '#b8862b';
+  ctx.font = '700 30px ' + CARD_FONT;
+  ctx.fillText(tag, W / 2, y);
+
+  /* 말씀 본문 */
+  y += 54;
+  ctx.fillStyle = '#1f3a5f';
+  ctx.font = '600 ' + chosen.fs + 'px ' + CARD_FONT;
+  for (i = 0; i < chosen.lines.length; i++) {
+    ctx.fillText(chosen.lines[i], W / 2, y + i * chosen.lh);
+  }
+
+  /* 장절 */
+  y += chosen.lines.length * chosen.lh + 40;
+  ctx.fillStyle = '#b8862b';
+  ctx.font = '700 44px ' + CARD_FONT;
+  ctx.fillText('— ' + ref + ' —', W / 2, y);
+
+  /* 하단 */
+  ctx.strokeStyle = 'rgba(184,134,43,.50)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(390, 1156); ctx.lineTo(690, 1156); ctx.stroke();
+  ctx.fillStyle = '#1f3a5f';
+  ctx.font = '700 34px ' + CARD_FONT;
+  ctx.fillText('성민교회', W / 2, 1186);
+
+  return cv;
+}
+
+function triggerDownload(href, name) {
+  var a = document.createElement('a');
+  a.href = href;
+  a.download = name;
+  a.rel = 'noopener';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () {
+    if (a.parentNode) a.parentNode.removeChild(a);
+  }, 2000);
+}
+
+function showPreview(cv, iOS) {
+  var note = $('previewNote');
+  if (iOS) {
+    note.textContent = '그림이 저장되지 않으면 아래 그림을 길게 눌러 [이미지 저장]을 선택하세요.';
+  } else {
+    note.textContent = '사진첩이나 다운로드 폴더에 저장되었습니다. 저장되지 않았으면 아래 그림을 길게 눌러 저장하세요.';
+  }
+  $('previewImg').src = cv.toDataURL('image/png');
+  $('preview').classList.remove('hide');
+}
+
+/* ----- 그림 카드로 저장 ----- */
+$('saveBtn').addEventListener('click', function () {
+  if (!current) return;
+  var cv, name = '2027_나의말씀.png';
+  var iOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  try {
+    cv = buildCard();
+  } catch (e) {
+    return;
+  }
+  var fallback = function () {
+    triggerDownload(cv.toDataURL('image/png'), name);
+    showPreview(cv, iOS);
+  };
+  if (cv.toBlob) {
+    cv.toBlob(function (blob) {
+      if (blob && window.URL && URL.createObjectURL) {
+        var obj = URL.createObjectURL(blob);
+        triggerDownload(obj, name);
+        showPreview(cv, iOS);
+        setTimeout(function () { URL.revokeObjectURL(obj); }, 30000);
+      } else {
+        fallback();
+      }
+    }, 'image/png');
+  } else {
+    fallback();
+  }
+});
+
 /* ----- 접수 ----- */
+var sent = false;
+function resetSend() {
+  if (!sent) return;
+  sent = false;
+  var closed = config.open === false;
+  $('send').disabled = closed;
+  $('send').textContent = closed ? '접수가 마감되었습니다' : '접수합니다';
+}
+$('name').addEventListener('input', resetSend);
+$('memo').addEventListener('input', resetSend);
+$('group').addEventListener('change', resetSend);
+
 $('form').addEventListener('submit', function (ev) {
   ev.preventDefault();
+  if (sent) return;
   var res = $('result');
   res.className = 'msg';
+  var name = $('name').value.trim();
+  var prayer = $('memo').value.trim();
+  var group = $('group').value;
+
+  if (!current) {
+    res.textContent = '먼저 위에서 말씀을 뽑아 주세요. 뽑은 말씀과 함께 기도제목이 기록됩니다.';
+    res.className = 'msg bad';
+    if ($('verseBox').scrollIntoView) $('verseBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('drawBtn').focus();
+    return;
+  }
+  if (!name) { res.textContent = '이름을 적어 주세요.'; res.className = 'msg bad'; return; }
+  if (config.groups.length && !group) {
+    res.textContent = (config.groupLabel || '소속') + '을(를) 골라 주세요.';
+    res.className = 'msg bad'; return;
+  }
+  if (!prayer) {
+    res.textContent = '기도제목을 적어 주세요. 한 줄이라도 좋습니다.';
+    res.className = 'msg bad'; return;
+  }
+
   var data = {
-    name: $('name').value.trim(), group: $('group').value, phone: $('phone').value.trim(),
-    memo: $('memo').value.trim(), website: $('website').value
+    name: name,
+    group: group,
+    phone: '',
+    memo: '[말씀] ' + current.r + ' — ' + current.t + '\n[기도제목] ' + prayer,
+    website: $('website').value
   };
-  if (!data.name) { res.textContent = '이름을 적어 주세요.'; res.className = 'msg bad'; return; }
-  if (config.groups.length && !data.group) { res.textContent = config.groupLabel + '을(를) 골라 주세요.'; res.className = 'msg bad'; return; }
-  var btn = $('send'); btn.disabled = true; btn.textContent = '보내는 중…';
+
+  var btn = $('send');
+  btn.disabled = true; btn.textContent = '보내는 중…';
   callServer('submit', data).then(function (r) {
     res.textContent = r.message; res.className = 'msg ' + (r.ok ? 'ok' : 'bad');
-    if (r.ok) { $('name').value = ''; $('phone').value = ''; $('memo').value = ''; }
-  }).catch(function (e) {
-    res.textContent = '보내지 못했습니다. 잠시 후 다시 눌러 주세요.'; res.className = 'msg bad';
-  }).then(function () { var closed = config.open === false; btn.disabled = closed; btn.textContent = closed ? '접수가 마감되었습니다' : '접수합니다'; });
+    if (r.ok) {
+      sent = true;
+      btn.textContent = '접수되었습니다';
+      btn.disabled = true;
+      res.textContent = r.message + ' 뽑은 말씀은 위에 그대로 있으니 그림 카드로 저장해 두세요.';
+    } else {
+      btn.disabled = config.open === false;
+      btn.textContent = config.open === false ? '접수가 마감되었습니다' : '접수합니다';
+    }
+  }).catch(function () {
+    res.textContent = '보내지 못했습니다. 잠시 후 다시 눌러 주세요.';
+    res.className = 'msg bad';
+    btn.disabled = config.open === false;
+    btn.textContent = config.open === false ? '접수가 마감되었습니다' : '접수합니다';
+  });
 });
 
 /* ----- 현황 ----- */
@@ -213,7 +555,7 @@ function loadStatus() {
 }
 
 /* ----- 탭 ----- */
-function pick(which) {
+function showTab(which) {
   var form = which === 'form';
   $('panelForm').classList.toggle('hide', !form);
   $('panelStat').classList.toggle('hide', form);
@@ -222,8 +564,8 @@ function pick(which) {
   clearInterval(timer);
   if (!form) { loadStatus(); timer = setInterval(loadStatus, 60000); }
 }
-$('tabForm').onclick = function () { pick('form'); };
-$('tabStat').onclick = function () { pick('stat'); };
+$('tabForm').onclick = function () { showTab('form'); };
+$('tabStat').onclick = function () { showTab('stat'); };
 
 /* ----- 홈 화면 설치 ----- */
 var deferred = null;
@@ -254,7 +596,6 @@ if (!inGoogle && 'serviceWorker' in navigator && location.protocol === 'https:')
 
 /* ----- 시작 ----- */
 callServer('config').then(applyConfig).catch(function (e) {
-  $('notice').textContent = '';
   showProblem(e);
 });
 </script>
