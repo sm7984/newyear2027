@@ -1,5 +1,5 @@
 // 홈 화면 설치용 최소 서비스 워커: 화면 파일은 인터넷이 되면 항상 최신으로, 안 되면 저장본으로 보여 줍니다.
-var CACHE = 'church-app-v3';
+var CACHE = 'church-app-v4';
 var SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
