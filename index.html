@@ -88,9 +88,11 @@
   .draw:active{transform:translateY(1px)}
   .again{display:block;margin:18px auto 0;padding:12px 26px;background:transparent;border:1px solid #b6c8af;border-radius:99px;color:var(--muted);font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer}
   .saveimg{width:100%;min-height:66px;margin:14px 0 16px;padding:0 12px;border:2px solid var(--gold);background:#fffdf7;color:var(--gold-deep);border-radius:14px;font:inherit;font-size:1.32rem;font-weight:800;line-height:1.3;cursor:pointer}
-  .preview{margin:0 0 16px;background:#fff;border:1px dashed var(--line);border-radius:14px;padding:12px;text-align:center}
-  .preview img{width:100%;max-width:300px;border-radius:10px;border:1px solid var(--line);display:block;margin:0 auto}
-  .preview p{margin:10px 0 0;font-size:1.04rem;color:var(--muted);line-height:1.6}
+  .preview{margin:0 0 16px;background:#fff;border:1px dashed var(--line);border-radius:14px;padding:14px 12px 16px;text-align:center}
+  .preview img{width:100%;max-width:320px;border-radius:10px;border:1px solid var(--line);display:block;margin:0 auto}
+  .preview p{margin:12px 0 0;font-size:1.2rem;font-weight:700;color:#1d3a2f;line-height:1.55;word-break:keep-all;overflow-wrap:break-word}
+  .preview .preview-tip{margin-top:10px;font-size:1.08rem;font-weight:600;color:var(--muted);line-height:1.55}
+  .preview .sharebtn{width:100%;min-height:66px;margin:14px 0 0;padding:0 12px;border:0;border-radius:14px;background:linear-gradient(180deg,#417b60 0%,#2f5d49 100%);color:#fff;font:inherit;font-size:1.32rem;font-weight:800;line-height:1.3;box-shadow:0 4px 12px rgba(47,93,73,.24);cursor:pointer}
 
   /* ===== 말씀 먼저 보내기 / 기도제목 따로 보내기 ===== */
   .echo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 0;padding:11px 12px;border-radius:12px;background:#eef6e8;border:1px solid #cfe2c4;font-weight:800;color:#1d3a2f;line-height:1.45}
@@ -135,6 +137,8 @@
   <div class="preview hide" id="preview">
     <img id="previewImg" alt="말씀 그림 카드 미리보기">
     <p id="previewNote"></p>
+    <button class="sharebtn hide" id="shareBtn" type="button">공유·저장 창 열기</button>
+    <p id="previewTip" class="preview-tip hide"></p>
   </div>
 
   <div id="problem" class="err hide"></div>
@@ -372,6 +376,7 @@ function drawVerse() {
   $('redrawBtn').classList.remove('hide');
   $('saveBtn').classList.remove('hide');
   $('preview').classList.add('hide');
+  sharedCardFile = null;
   refreshForm();
 }
 
@@ -561,45 +566,129 @@ function triggerDownload(href, name) {
   }, 2000);
 }
 
-function showPreview(cv, iOS) {
-  var note = $('previewNote');
-  if (iOS) {
-    note.textContent = '그림이 저장되지 않으면 아래 그림을 길게 눌러 [이미지 저장]을 선택하세요.';
-  } else {
-    note.textContent = '사진첩이나 다운로드 폴더에 저장되었습니다. 저장되지 않았으면 아래 그림을 길게 눌러 저장하세요.';
-  }
-  $('previewImg').src = cv.toDataURL('image/png');
-  $('preview').classList.remove('hide');
+/* 그림 카드 저장용 설정
+   - 파일 이름은 영문(2027_word_card.jpg): 옛 안드로이드 다운로드 관리자에서도 확장자가 깨지지 않음
+   - 형식은 JPEG(품질 0.94): 모든 휴대폰 사진첩·카카오톡에서 바로 열리는 가장 안전한 형식 */
+var CARD_NAME = '2027_word_card.jpg';
+var CARD_TYPE = 'image/jpeg';
+var CARD_QUALITY = 0.94;
+
+/* 카카오톡·밴드·네이버·라인·인스타그램·페북 같은 앱 안 브라우저(인앱 웹뷰)인지 판별 */
+function isInAppBrowser(ua) {
+  return /KAKAOTALK|NAVER|BAND[\/ ]|Line\/|Instagram|FBAN|FBAV|FB_IAB|MicroMessenger|;\s*wv\)/i.test(ua || '');
+}
+/* 아이폰·아이패드(사파리 포함)인지 */
+function isAppleDevice(ua) {
+  return /iphone|ipad|ipod/i.test(ua || '') ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
 
-/* ----- 그림 카드로 저장 ----- */
+/* data:image/jpeg;base64,... → JPEG Blob (공유·다운로드용) */
+function dataURLtoBlob(dataURL) {
+  var parts = dataURL.split(',');
+  var bin = atob(parts[1]);
+  var len = bin.length;
+  var bytes = new Uint8Array(len);
+  for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: CARD_TYPE });
+}
+function cardFile(blob) {
+  try { return new File([blob], CARD_NAME, { type: CARD_TYPE }); }
+  catch (e) { return null; }
+}
+function canShareCard(file) {
+  try {
+    return !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
+  } catch (e) { return false; }
+}
+var sharedCardFile = null;
+function shareCard(file) {
+  if (!file || !navigator.share) return;
+  try {
+    var p = navigator.share({ files: [file], title: '2027 나의 말씀' });
+    if (p && p.catch) p.catch(function () {});   /* 취소(AbortError)는 조용히 넘어감 */
+  } catch (e) {}
+}
+
+function showPreview(dataURL, mode, canShare) {
+  var note = $('previewNote');
+  var tip = $('previewTip');
+  var sb = $('shareBtn');
+  if (mode === 'inapp') {
+    note.textContent = '위 그림을 손가락으로 꾹 눌러 [이미지 저장] 또는 [사진 저장]을 선택하세요.';
+    tip.textContent = '저장이 안 보이면 오른쪽 아래 ⋮ → [다른 브라우저로 열기]를 눌러 주세요.';
+    tip.classList.remove('hide');
+    sb.textContent = '공유·저장 창 열기';
+  } else if (mode === 'ios') {
+    note.textContent = canShare
+      ? '저장 창에서 [이미지 저장]을 누르면 사진첩에 저장됩니다. 안 되면 아래 그림을 길게 눌러 저장하세요.'
+      : '아래 그림을 손가락으로 길게 눌러 [이미지 저장]을 선택하세요.';
+    tip.textContent = '저장이 안 보이면 사파리에서 다시 열어 주세요.';
+    tip.classList.toggle('hide', canShare);
+    sb.textContent = '공유·저장 창 열기';
+  } else if (mode === 'android') {
+    note.textContent = '사진첩이나 다운로드 폴더에 저장되었습니다. 저장되지 않았으면 아래 그림을 길게 눌러 저장하세요.';
+    tip.textContent = '';
+    tip.classList.add('hide');
+    sb.textContent = '공유·사진첩으로 보내기';
+  } else {
+    note.textContent = '다운로드 폴더에 ' + CARD_NAME + ' 로 저장되었습니다. 안 되면 아래 그림에서 오른쪽 버튼을 눌러 [이미지 저장]을 선택하세요.';
+    tip.textContent = '';
+    tip.classList.add('hide');
+    sb.textContent = '공유·저장 창 열기';
+  }
+  sharedCardFile = canShare ? sharedCardFile : null;
+  sb.classList.toggle('hide', !canShare);
+  $('previewImg').src = dataURL;
+  $('preview').classList.remove('hide');
+  if ($('preview').scrollIntoView) {
+    try { $('preview').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    catch (e) { $('preview').scrollIntoView(); }
+  }
+}
+
+$('shareBtn').addEventListener('click', function () {
+  if (sharedCardFile) shareCard(sharedCardFile);
+});
+
+/* ----- 그림 카드로 저장 -----
+   - 카톡·밴드·네이버 등 앱 안 브라우저: 다운로드를 누르지 않고(지원하지 않는 형식 오류 방지)
+     그림을 띄워 길게 눌러 저장하도록 안내하고, 공유가 되면 공유 버튼도 함께 보여 줌.
+   - 아이폰: 공유 창의 [이미지 저장]으로 사진첩에 바로 저장. 아래 그림 길게 누르기로도 저장.
+   - 안드로이드 크롬·삼성 인터넷·PC: 2027_word_card.jpg 로 바로 다운로드. */
 $('saveBtn').addEventListener('click', function () {
   if (!current) return;
-  var cv, name = '2027_나의말씀.png';
-  var iOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  var cv, dataURL;
   try {
     cv = buildCard();
+    dataURL = cv.toDataURL(CARD_TYPE, CARD_QUALITY);
   } catch (e) {
     return;
   }
-  var fallback = function () {
-    triggerDownload(cv.toDataURL('image/png'), name);
-    showPreview(cv, iOS);
-  };
-  if (cv.toBlob) {
-    cv.toBlob(function (blob) {
-      if (blob && window.URL && URL.createObjectURL) {
-        var obj = URL.createObjectURL(blob);
-        triggerDownload(obj, name);
-        showPreview(cv, iOS);
-        setTimeout(function () { URL.revokeObjectURL(obj); }, 30000);
-      } else {
-        fallback();
-      }
-    }, 'image/png');
-  } else {
-    fallback();
+  if (!dataURL || dataURL.indexOf('data:' + CARD_TYPE) !== 0) return;
+
+  var ua = navigator.userAgent || '';
+  var inApp = isInAppBrowser(ua);
+  var iOS = isAppleDevice(ua);
+  var blob = null, file = null;
+  try { blob = dataURLtoBlob(dataURL); file = cardFile(blob); } catch (e) {}
+  var canShare = canShareCard(file);
+  sharedCardFile = canShare ? file : null;
+
+  var mode = inApp ? 'inapp' : (iOS ? 'ios' : (/Android|Mobile/i.test(ua) ? 'android' : 'desktop'));
+
+  if (mode === 'ios') {
+    if (canShare) shareCard(file);   /* 사진첩에 바로 저장되는 공유 창 */
+  } else if (mode === 'android' || mode === 'desktop') {
+    if (blob && window.URL && URL.createObjectURL) {
+      var obj = URL.createObjectURL(blob);
+      triggerDownload(obj, CARD_NAME);
+      setTimeout(function () { URL.revokeObjectURL(obj); }, 60000);
+    } else {
+      try { triggerDownload(dataURL, CARD_NAME); } catch (e) {}
+    }
   }
+  showPreview(dataURL, mode, canShare);
 });
 
 /* ----- 접수: 말씀만 먼저 보내기 / 기도제목 따로 보내기 ----- */
